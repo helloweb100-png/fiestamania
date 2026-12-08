@@ -460,7 +460,7 @@ const WHATSAPP = "8110316297";
     const DATA = {
       stickers: { name: 'stickers (planilla 10.5 × 14 cm)', desc: 'Planilla de 10.5 × 14 cm, impresa a todo color con corte individual.', tiers: [[50, 15], [100, 12], [200, 11]] },
       calendario: { name: 'calendarios exfoliadores', desc: 'Tamaño carta, respaldo de cartón, impreso a todo color, taco día por día.', tiers: [[50, 67], [100, 60], [250, 56], [500, 53], [1000, 49]] },
-      gorras: { name: 'gorras con frente blanco impresas', desc: 'Gorra con frente blanco, impresión incluida, desde 50 piezas, varios colores de gorra.', tiers: [[50, 30], [100, 30], [200, 30], [500, 30]] }
+      gorras: { name: 'gorras con frente blanco impresas', desc: 'Gorra con frente blanco, impresión incluida, varios colores de gorra. Este precio aplica desde 50 piezas; desde 1 pieza el precio cambia.', tiers: [[50, 30], [100, 30], [200, 30], [500, 30]] }
     };
     let key = 'stickers', idx = 0, shown = 0, anim = 0;
     const range = $('#calcRange'), qtyO = $('#calcQty'), unit = $('#calcUnit'), total = $('#calcTotal'), steps = $('#calcSteps'), desc = $('#calcDesc'), cta = $('#calcCta');
@@ -542,6 +542,42 @@ const WHATSAPP = "8110316297";
     let sx = 0;
     dlg.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; }, { passive: true });
     dlg.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - sx; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
+  }
+
+  /* ---------- Videos: reproductor grande + lista ---------- */
+  function initVideos() {
+    const main = $('#vidMain'), stage = $('#vidStage'), list = $('#vidList'), now = $('#vidNow');
+    if (!main || !stage || !list) return;
+    const items = $$('.vid-it', list);
+    let selfPause = false, wantPlay = !RM; // con movimiento reducido no se reproduce solo
+    const setBg = (p) => stage.style.setProperty('--vbg', 'url("' + p + '")');
+    setBg(main.getAttribute('poster'));
+    function play() {
+      const pr = main.play();
+      if (pr && pr.catch) pr.catch(() => { if (!main.muted) { main.muted = true; main.play().catch(() => {}); } });
+    }
+    function select(btn) {
+      const slug = btn.dataset.v, poster = 'assets/video/' + slug + '.jpg';
+      items.forEach((b) => { const on = b === btn; b.classList.toggle('is-on', on); if (on) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+      stage.dataset.o = btn.dataset.o;
+      setBg(poster);
+      main.poster = poster;
+      main.src = 'assets/video/' + slug + '.mp4';
+      main.setAttribute('aria-label', btn.dataset.t);
+      if (now) now.textContent = btn.dataset.t;
+      const r = stage.getBoundingClientRect();
+      if (r.top < 70 || r.bottom > window.innerHeight) stage.scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+      wantPlay = true; main.muted = false; play();
+    }
+    items.forEach((b) => b.addEventListener('click', () => select(b)));
+    main.addEventListener('play', () => { wantPlay = true; });
+    main.addEventListener('pause', () => { if (selfPause) { selfPause = false; return; } wantPlay = false; });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { if (wantPlay && main.paused) play(); }
+        else if (!main.paused) { selfPause = true; main.pause(); }
+      }), { threshold: 0.5 }).observe(stage);
+    }
   }
 
   /* ---------- Tarjetas con inclinación y brillo ---------- */
@@ -674,6 +710,7 @@ const WHATSAPP = "8110316297";
     initCalc();
     initProcess();
     initGallery();
+    initVideos();
     initTilt();
     initFaq();
     initContact();
