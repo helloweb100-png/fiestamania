@@ -645,3 +645,10 @@ address a{text-decoration:underline;text-underline-offset:3px}
   .vid-list li{width:100%}
   .vid-it{grid-template-columns:132px 1fr;align-items:center;gap:14px}
 }
+
+/* ---------- Paquetes: ticket de promoción adicional ---------- */
+.t-promo .t-img img{width:min(340px,86%)}
+@media (min-width:1024px){
+  .t-promo{grid-column:1/-1}
+  .t-promo .t-img img{width:min(380px,80%)}
+}
